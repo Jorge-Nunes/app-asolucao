@@ -14,9 +14,10 @@ Este repositório contém **somente o necessário para compilar o app A Soluçã
   - Nome exibido **A Solução**, ícones novos, LaunchScreen escuro, Face ID em PT-BR
   - `DEVELOPMENT_TEAM` antigo do Traccar removido (o Codemagic define o time pela conta Apple)
   - `aps-environment = production` em `Runner.entitlements` (build de App Store)
-- `codemagic.yaml` com dois workflows:
+- `codemagic.yaml` com os workflows ativos:
   - `android-release` → gera **AAB assinado** + **APK universal assinado**
-  - `ios-release` → gera **IPA assinado** para App Store/TestFlight
+  - `ios-build-check` → compila iOS release **sem assinatura** (só valida o código, não gera IPA para loja)
+  - `ios-release` (assinado, para App Store/TestFlight) fica **comentado** no fim do arquivo até você ter conta no Apple Developer Program
 - `.gitignore` bloqueando keystores, `key.properties`, `.p12`, `.p8`, builds etc.
 
 > **Importante:** mantenha o repositório remoto como **privado**. Ele contém
@@ -53,7 +54,7 @@ usuário e token) ou cadastre a chave pública `~/.ssh/id_ed25519.pub` no GitHub
    acesso ao repositório `asolucao-app`.
 3. Selecione o projeto e o tipo **Flutter** (com `codemagic.yaml`). O Codemagic lê
    o arquivo `codemagic.yaml` do repositório e mostra os workflows
-   `android-release` e `ios-release`.
+   `android-release` e `ios-build-check`.
 4. Para começar, rode apenas o **android-release**.
 
 ---
@@ -109,9 +110,20 @@ variáveis e assina o release com esse keystore.
 
 ## Passo 5 — iOS (opcional agora; necessário para publicar na App Store)
 
-O `ios-release` **exige conta paga no Apple Developer Program** (US$ 99/ano) e é
-executado em máquina macOS do Codemagic. Se ainda não tiver conta Apple, faça o
-Android primeiro; o projeto iOS já está preparado para quando você configurar.
+**Sem conta paga no Apple Developer Program não é possível gerar IPA assinado
+para App Store/TestFlight.** Por isso o workflow assinado `ios-release` está
+comentado no fim do `codemagic.yaml`.
+
+O que já dá para fazer sem a conta Apple:
+- usar o workflow **`ios-build-check`** para compilar o projeto iOS em release
+  sem assinatura (`flutter build ios --release --no-codesign`) e detectar
+  erros de código/dependências. Ele gera `Runner-unsigned.zip` em Artifacts,
+  que serve apenas para validação (não instala em iPhone nem vai para loja).
+
+Quando adquirir a conta paga (**Apple Developer Program**, US$ 99/ano, e
+execução em máquina macOS do Codemagic — já configurada no workflow), siga os
+passos abaixo e depois **descomente o bloco `ios-release`** no final do
+`codemagic.yaml` antes de rodá-lo.
 
 ### 5.1 Apple Developer / App Store Connect
 
@@ -146,7 +158,8 @@ Android primeiro; o projeto iOS já está preparado para quando você configurar
      ```
    - Marque **Secret**. O Codemagic usará essa chave para criar/obter o
      certificado Apple Distribution e o perfil App Store automaticamente.
-3. Rode o workflow **iOS Release (IPA para App Store/TestFlight)**. O script:
+3. Descomente o workflow `ios-release` no final do `codemagic.yaml`, faça
+   commit/push e rode **iOS Release (IPA para App Store/TestFlight)**. O script:
    inicializa o keychain, executa `app-store-connect fetch-signing-files` com
    `--type IOS_APP_STORE --create`, instala o certificado, aplica o perfil no
    projeto (`xcode-project use-profiles`) e gera o IPA assinado em

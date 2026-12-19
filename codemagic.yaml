@@ -2,12 +2,15 @@
 # App ID Android: com.asolucao.rastreamento
 # Bundle ID iOS:  com.asolucao.rastreamento
 #
-# Antes de rodar:
-# 1) Android: em Team settings > Code signing identities, envie o keystore com a
-#    referência "asolucao_release" (veja README_BUILD.md).
-# 2) iOS (opcional, exige Apple Developer Program): crie a integração App Store
-#    Connect chamada "asolucao_appstore" e o grupo de variáveis "ios_signing"
-#    com a variável secreta CERTIFICATE_PRIVATE_KEY.
+# Workflows ativos:
+# - android-release: gera AAB + APK assinados (precisa do keystore "asolucao_release")
+# - ios-build-check: compila iOS em modo release SEM assinatura, apenas para
+#   validar o código (não gera IPA instalável nem para App Store/TestFlight)
+#
+# O workflow assinado "ios-release" (IPA para App Store/TestFlight) está
+# comentado no final deste arquivo. Ele só deve ser ativado quando você tiver
+# conta paga no Apple Developer Program e configurar a integração
+# "asolucao_appstore" + grupo de variáveis "ios_signing" no Codemagic.
 
 workflows:
   android-release:
@@ -60,20 +63,14 @@ workflows:
       - build/app/outputs/mapping/release/mapping.txt
       - build/app/outputs/logs/*.txt
 
-  ios-release:
-    name: iOS Release (IPA para App Store/TestFlight)
+  ios-build-check:
+    name: iOS Build Check (sem assinatura)
     instance_type: mac_mini_m2
-    max_build_duration: 120
-    integrations:
-      app_store_connect: asolucao_appstore
+    max_build_duration: 90
     environment:
-      groups:
-        - ios_signing
       flutter: 3.47.7
       xcode: latest
       cocoapods: default
-      vars:
-        BUNDLE_ID: com.asolucao.rastreamento
     scripts:
       - name: Dependencias Flutter
         script: flutter pub get
@@ -84,28 +81,76 @@ workflows:
           else
             echo "Sem Podfile (projeto com Swift Package Manager); seguindo."
           fi
-      - name: Configurar assinatura automatica iOS
-        script: |
-          keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
-          keychain add-certificates
-          xcode-project use-profiles
       - name: Analise estatica
         script: flutter analyze
       - name: Testes unitarios e de widget
         script: flutter test
-      - name: Build IPA assinado
+      - name: Build iOS release sem assinatura
         script: |
-          flutter build ipa --release \
-            --export-options-plist=/Users/builder/export_options.plist
+          flutter build ios --release --no-codesign
+          cd build/ios/iphoneos
+          rm -f Runner-unsigned.zip
+          zip -qry Runner-unsigned.zip Runner.app
+          ls -lh Runner-unsigned.zip
     artifacts:
-      - build/ios/ipa/*.ipa
-      - build/ios/archive/*.xcarchive
+      - build/ios/iphoneos/Runner-unsigned.zip
       - /tmp/xcodebuild_logs/*.log
-    # Para enviar automaticamente ao TestFlight depois que o app existir no
-    # App Store Connect, defina APP_STORE_APPLE_ID nas variaveis de ambiente e
-    # descomente o bloco abaixo:
-    # publishing:
-    #   app_store_connect:
-    #     auth: integration
-    #     submit_to_testflight: true
+
+# ============================================================================
+# WORKFLOW ASSINADO iOS (ATIVAR SOMENTE QUANDO TIVER CONTA APPLE DEVELOPER)
+# ============================================================================
+# Pré-requisitos:
+# 1. Apple Developer Program pago + App ID com.asolucao.rastreamento (Push
+#    Notifications habilitado) + app criado no App Store Connect.
+# 2. Codemagic: Team settings > Integrations > Developer Portal (App Store
+#    Connect) com o nome "asolucao_appstore" (Issuer ID, Key ID e .p8).
+# 3. Codemagic: grupo de variáveis "ios_signing" com a variável secreta
+#    CERTIFICATE_PRIVATE_KEY (conteúdo de environment/ios_distribution_private_key).
+# 4. Descomente o bloco abaixo e rode o workflow "ios-release".
+#
+#  ios-release:
+#    name: iOS Release (IPA para App Store/TestFlight)
+#    instance_type: mac_mini_m2
+#    max_build_duration: 120
+#    integrations:
+#      app_store_connect: asolucao_appstore
+#    environment:
+#      groups:
+#        - ios_signing
+#      flutter: 3.47.7
+#      xcode: latest
+#      cocoapods: default
+#      vars:
+#        BUNDLE_ID: com.asolucao.rastreamento
+#    scripts:
+#      - name: Dependencias Flutter
+#        script: flutter pub get
+#      - name: CocoaPods (se existir Podfile)
+#        script: |
+#          if [ -f ios/Podfile ]; then
+#            (cd ios && pod install)
+#          else
+#            echo "Sem Podfile (projeto com Swift Package Manager); seguindo."
+#          fi
+#      - name: Configurar assinatura automatica iOS
+#        script: |
+#          keychain initialize
+#          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+#          keychain add-certificates
+#          xcode-project use-profiles
+#      - name: Analise estatica
+#        script: flutter analyze
+#      - name: Testes unitarios e de widget
+#        script: flutter test
+#      - name: Build IPA assinado
+#        script: |
+#          flutter build ipa --release \
+#            --export-options-plist=/Users/builder/export_options.plist
+#    artifacts:
+#      - build/ios/ipa/*.ipa
+#      - build/ios/archive/*.xcarchive
+#      - /tmp/xcodebuild_logs/*.log
+#    # publishing:
+#    #   app_store_connect:
+#    #     auth: integration
+#    #     submit_to_testflight: true
