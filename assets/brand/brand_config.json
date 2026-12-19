@@ -1,0 +1,86 @@
+{
+  "brandId": "asolucao",
+  "appName": "A Solução",
+  "appShortName": "A Solução",
+  "applicationId": "com.asolucao.rastreamento",
+  "versionName": "1.2.0",
+  "versionCode": 3,
+  "defaultServerUrl": "https://live.asolucaotravademodulo.com.br",
+  "colors": {
+    "primary": "#F5EA03",
+    "primaryVariant": "#D9CF00",
+    "secondary": "#7AA7FF",
+    "darkBackground": "#0A0A08",
+    "surface": "#12110E",
+    "card": "#191814",
+    "border": "#2A2822",
+    "accentGreen": "#45D483",
+    "accentRed": "#FF6157",
+    "accentOrange": "#F5B544",
+    "textPrimary": "#F2EEE3",
+    "textSecondary": "#A6A196"
+  },
+  "contact": {
+    "companyName": "A Solução Trava de Módulo",
+    "supportPhone": "(11) 3975-3990",
+    "supportWhatsapp": "551139753990",
+    "whatsappMessage": "Olá! Sou cliente A Solução Trava de Módulo e preciso de suporte com o aplicativo.",
+    "supportEmail": "adm@cofredemodulo.com.br",
+    "website": "https://asolucaotravademodulo.com.br",
+    "termsUrl": "https://asolucaotravademodulo.com.br/termos/",
+    "privacyUrl": "https://asolucaotravademodulo.com.br/privacidade/",
+    "accountDeletionUrl": "https://asolucaotravademodulo.com.br/exclusao-de-conta/",
+    "supportHours": "Seg. a sex., 08h às 18h",
+    "channels": [
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp",
+        "value": "(11) 3975-3990",
+        "target": "551139753990"
+      },
+      {
+        "type": "whatsapp",
+        "label": "WhatsApp alternativo",
+        "value": "(11) 94012-0936",
+        "target": "5511940120936"
+      },
+      {
+        "type": "email",
+        "label": "E-mail",
+        "value": "adm@cofredemodulo.com.br",
+        "target": "adm@cofredemodulo.com.br"
+      },
+      {
+        "type": "website",
+        "label": "Site",
+        "value": "asolucaotravademodulo.com.br",
+        "target": "https://asolucaotravademodulo.com.br"
+      },
+      {
+        "type": "link",
+        "label": "Instagram",
+        "value": "@travademoduloasolucao",
+        "target": "https://www.instagram.com/travademoduloasolucao/"
+      }
+    ]
+  },
+  "features": {
+    "enableRemoteLock": true,
+    "enableRouteReplay": true,
+    "enableGeofences": true,
+    "enableReports": true,
+    "enableBiometrics": true,
+    "enableVehicleIconsSelection": true
+  },
+  "map": {
+    "darkTileUrl": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    "lightTileUrl": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    "satelliteTileUrl": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    "darkOverlayUrl": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+    "lightOverlayUrl": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+    "satelliteOverlayUrl": "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+    "attribution": "© Esri, HERE, Garmin, OSM contributors",
+    "satelliteAttribution": "© Esri, Maxar, Earthstar Geographics",
+    "googleMapsApiKey": "AIzaSyAy67SeS7eseZV_--Uem3GSy5quu4ybZr4"
+  }
+}

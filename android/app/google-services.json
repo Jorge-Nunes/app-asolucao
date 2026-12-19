@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "137777924271",
+    "project_id": "fleet-fbe10",
+    "storage_bucket": "fleet-fbe10.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:137777924271:android:1f9083b17660df88752c5a",
+        "android_client_info": {
+          "package_name": "com.asolucao.rastreamento"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-EVu5pEO4rUkkjTMkk-oBBZSSnLyEaKM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

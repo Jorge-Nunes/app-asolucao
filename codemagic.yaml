@@ -1,0 +1,111 @@
+# Codemagic CI/CD — A Solução (A Solução Trava de Módulo)
+# App ID Android: com.asolucao.rastreamento
+# Bundle ID iOS:  com.asolucao.rastreamento
+#
+# Antes de rodar:
+# 1) Android: em Team settings > Code signing identities, envie o keystore com a
+#    referência "asolucao_release" (veja README_BUILD.md).
+# 2) iOS (opcional, exige Apple Developer Program): crie a integração App Store
+#    Connect chamada "asolucao_appstore" e o grupo de variáveis "ios_signing"
+#    com a variável secreta CERTIFICATE_PRIVATE_KEY.
+
+workflows:
+  android-release:
+    name: Android Release (AAB + APK)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      flutter: 3.47.7
+      android_signing:
+        - asolucao_release
+    scripts:
+      - name: Preparar android/local.properties
+        script: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+
+          p = Path("android/local.properties")
+          if not p.exists():
+              flutter_bin = shutil.which("flutter")
+              flutter_sdk = str(Path(flutter_bin).resolve().parent.parent) if flutter_bin else os.environ.get("FLUTTER_ROOT", "")
+              sdk = os.environ.get("ANDROID_SDK_ROOT") or os.environ.get("ANDROID_HOME") or ""
+              if not sdk:
+                  for candidate in (Path.home() / "Library/Android/sdk", Path("/usr/local/share/android-sdk")):
+                      if candidate.exists():
+                          sdk = str(candidate)
+                          break
+              lines = []
+              if sdk:
+                  lines.append(f"sdk.dir={sdk}")
+              if flutter_sdk:
+                  lines.append(f"flutter.sdk={flutter_sdk}")
+              p.write_text("\n".join(lines) + "\n")
+          print(p.read_text())
+          PY
+      - name: Dependencias Flutter
+        script: flutter pub get
+      - name: Analise estatica
+        script: flutter analyze
+      - name: Testes unitarios e de widget
+        script: flutter test
+      - name: Build App Bundle (AAB) de release
+        script: flutter build appbundle --release
+      - name: Build APK universal de release
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+      - build/app/outputs/flutter-apk/*.apk
+      - build/app/outputs/mapping/release/mapping.txt
+      - build/app/outputs/logs/*.txt
+
+  ios-release:
+    name: iOS Release (IPA para App Store/TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      app_store_connect: asolucao_appstore
+    environment:
+      groups:
+        - ios_signing
+      flutter: 3.47.7
+      xcode: latest
+      cocoapods: default
+      vars:
+        BUNDLE_ID: com.asolucao.rastreamento
+    scripts:
+      - name: Dependencias Flutter
+        script: flutter pub get
+      - name: CocoaPods (se existir Podfile)
+        script: |
+          if [ -f ios/Podfile ]; then
+            (cd ios && pod install)
+          else
+            echo "Sem Podfile (projeto com Swift Package Manager); seguindo."
+          fi
+      - name: Configurar assinatura automatica iOS
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Analise estatica
+        script: flutter analyze
+      - name: Testes unitarios e de widget
+        script: flutter test
+      - name: Build IPA assinado
+        script: |
+          flutter build ipa --release \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/archive/*.xcarchive
+      - /tmp/xcodebuild_logs/*.log
+    # Para enviar automaticamente ao TestFlight depois que o app existir no
+    # App Store Connect, defina APP_STORE_APPLE_ID nas variaveis de ambiente e
+    # descomente o bloco abaixo:
+    # publishing:
+    #   app_store_connect:
+    #     auth: integration
+    #     submit_to_testflight: true

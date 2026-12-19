@@ -1,0 +1,56 @@
+# ===== Segredos / assinatura (NUNCA commitar) =====
+key.properties
+**/key.properties
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+.env
+.env.*
+
+# ===== Flutter / Dart =====
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+**/build/
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+
+# ===== Android =====
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/captures/
+android/.cxx/
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+
+# ===== iOS / macOS =====
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Pods/
+ios/.symlinks/
+ios/Runner/GeneratedPluginRegistrant.*
+ios/Runner.xcworkspace/xcuserdata/
+ios/Runner.xcodeproj/xcuserdata/
+ios/Runner.xcodeproj/project.xcworkspace/xcuserdata/
+**/DerivedData/
+*.ipa
+*.app
+*.dSYM.zip
+
+# ===== Artefatos / sistema =====
+*.apk
+*.aab
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

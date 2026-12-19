@@ -1,0 +1,102 @@
+name: traccar_manager
+description: "A Solução - Rastreamento Veicular & Gestão de Frotas (White-Label)"
+publish_to: 'none'
+version: 1.2.0+3
+environment:
+  sdk: ^3.7.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  
+  # Rede e WebSocket Traccar
+  http: ^1.6.0
+  web_socket_channel: ^3.0.1
+  
+  # Mapas e Geolocalização
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  
+  # Armazenamento e Autenticação
+  shared_preferences: ^2.5.5
+  shared_preferences_android: ^2.5.3
+  flutter_secure_storage: ^11.2.0
+  local_auth: ^3.0.2
+  
+  # UI e Utilitários
+  intl: ^0.20.1
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  path_provider: ^2.1.6
+  permission_handler: ^13.0.2
+  app_links: ^7.2.1
+  flutter_inappwebview: ^6.2.0-beta.3
+
+  # Firebase (Notificações Push)
+  firebase_core: ^5.0.0
+  firebase_messaging: ^17.0.0
+  firebase_analytics: ^13.0.0
+  firebase_crashlytics: ^6.0.0
+  google_maps_flutter: ^2.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/brand/logo.png
+    - assets/avatars/
+    - assets/vehicles/Bicycle.webp
+    - assets/vehicles/Bus.webp
+    - assets/vehicles/car.webp
+    - assets/vehicles/ForzaWhite.webp
+    - assets/vehicles/HornetBlack.webp
+    - assets/vehicles/motorcycle.webp
+    - assets/vehicles/Mt07Black.webp
+    - assets/vehicles/NmaxGrey.webp
+    - assets/vehicles/PcxWhite.webp
+    - assets/vehicles/pickup.webp
+    - assets/vehicles/scooter.webp
+    - assets/vehicles/ShWhite.webp
+    - assets/vehicles/TracerBlack.webp
+    - assets/vehicles/Truck.webp
+    - assets/vehicles/van.webp
+    - assets/vehicles/XadvBlack.webp
+    - assets/vehicles/Xj6Black.webp
+    - assets/vehicles/XmaxWhite.webp
+  fonts:
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/InstrumentSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/InstrumentSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/InstrumentSans-700.ttf
+          weight: 700
+    - family: InstrumentSerif
+      fonts:
+        - asset: assets/fonts/InstrumentSerif-400.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-400.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-500.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-600.ttf
+          weight: 600
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/brand/icon.png"
+  adaptive_icon_background: "#141213"
+  adaptive_icon_foreground: "assets/brand/icon_foreground.png"
+  min_sdk_android: 24
